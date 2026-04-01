@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina — Comparación de Logos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0A192F;
+      --bg-elevated: #0f2040;
+      --surface: #142a4f;
+      --border: #1d3461;
+      --text-primary: #CCD6F6;
+      --text-secondary: #8892B0;
+      --text-muted: #546a8f;
+      --accent: #64FFDA;
+      --accent-dim: #4fd1b0;
+      --accent-glow: rgba(100, 255, 218, 0.08);
+      --accent-glow-mid: rgba(100, 255, 218, 0.15);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      padding: 3rem clamp(1.5rem, 5vw, 4rem);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.08em;
+      margin-bottom: 4rem;
+    }
+
+    .logos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      transition: border-color 0.3s ease;
+    }
+
+    .logo-card:hover {
+      border-color: rgba(100, 255, 218, 0.3);
+    }
+
+    .logo-card__number {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      align-self: flex-start;
+    }
+
+    .logo-card__preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 2.5rem 0;
+    }
+
+    .logo-card__title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .logo-card__desc {
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .logo-card__tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--accent);
+      background: var(--accent-glow);
+      border: 1px solid rgba(100, 255, 218, 0.15);
+      padding: 0.3rem 0.7rem;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── Sizes showcase ─────────────────────────── */
+    .sizes-section {
+      max-width: 1200px;
+      margin: 4rem auto 0;
+    }
+
+    .sizes-title {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .sizes-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      padding: 2rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .size-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+
+    .size-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ─── Header preview ─────────────────────────── */
+    .header-preview {
+      max-width: 1200px;
+      margin: 4rem auto 0;
+    }
+
+    .header-preview__title {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .header-mock {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.5rem 2rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .header-mock__name {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .recommend {
+      border-color: var(--accent);
+      position: relative;
+    }
+
+    .recommend::after {
+      content: 'RECOMENDADO';
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--bg);
+      background: var(--accent);
+      padding: 0.2rem 0.6rem;
+      border-radius: 3px;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="page-title">Lumina — Propuestas de Logo</h1>
+  <p class="page-subtitle">3 direcciones creativas · Marca: Lumina · Creadora: Sol</p>
+
+  <div class="logos-grid">
+
+    <!-- Logo 1: Monograma L con luz -->
+    <div class="logo-card recommend">
+      <span class="logo-card__number">Opción 01 — Monograma Luminoso</span>
+      <div class="logo-card__preview">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Glow base -->
+          <defs>
+            <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#64FFDA" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#64FFDA" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="accent-grad1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#64FFDA"/>
+              <stop offset="100%" stop-color="#4fd1b0"/>
+            </linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="38" fill="url(#glow1)"/>
+          <!-- Rounded square container -->
+          <rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="1.5" fill="#0f2040"/>
+          <!-- L letter -->
+          <path d="M28 22 L28 54 L52 54" stroke="url(#accent-grad1)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <!-- Light burst from corner -->
+          <circle cx="52" cy="54" r="3" fill="#64FFDA" opacity="0.9"/>
+          <line x1="52" y1="54" x2="58" y2="48" stroke="#64FFDA" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+          <line x1="52" y1="54" x2="59" y2="54" stroke="#64FFDA" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+          <line x1="52" y1="54" x2="56" y2="59" stroke="#64FFDA" stroke-width="1" opacity="0.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="logo-card__title">Monograma L con destello</div>
+      <p class="logo-card__desc">
+        La L de Lumina trazada con un punto de luz en la esquina que irradia suavemente. Profesional, escalable, cálido sin perder seriedad.
+      </p>
+      <div class="logo-card__tags">
+        <span class="tag">minimalista</span>
+        <span class="tag">escalable</span>
+        <span class="tag">profesional</span>
+      </div>
+    </div>
+
+    <!-- Logo 2: Sol abstracto geométrico -->
+    <div class="logo-card">
+      <span class="logo-card__number">Opción 02 — Sol Geométrico</span>
+      <div class="logo-card__preview">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#64FFDA" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#64FFDA" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="40" cy="40" r="38" fill="url(#glow2)"/>
+          <rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="1.5" fill="#0f2040"/>
+          <!-- Central circle (sol) -->
+          <circle cx="40" cy="40" r="10" stroke="#64FFDA" stroke-width="2" fill="none"/>
+          <circle cx="40" cy="40" r="4" fill="#64FFDA" opacity="0.6"/>
+          <!-- Rays — clean starburst -->
+          <line x1="40" y1="24" x2="40" y2="18" stroke="#64FFDA" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+          <line x1="40" y1="56" x2="40" y2="62" stroke="#64FFDA" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+          <line x1="24" y1="40" x2="18" y2="40" stroke="#64FFDA" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+          <line x1="56" y1="40" x2="62" y2="40" stroke="#64FFDA" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+          <!-- Diagonal rays -->
+          <line x1="28.7" y1="28.7" x2="24.4" y2="24.4" stroke="#64FFDA" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+          <line x1="51.3" y1="28.7" x2="55.6" y2="24.4" stroke="#64FFDA" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+          <line x1="28.7" y1="51.3" x2="24.4" y2="55.6" stroke="#64FFDA" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+          <line x1="51.3" y1="51.3" x2="55.6" y2="55.6" stroke="#64FFDA" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="logo-card__title">Sol abstracto geométrico</div>
+      <p class="logo-card__desc">
+        Un sol estilizado con rayos limpios — conecta tu nombre "Sol" con la marca Lumina sin ser literal. Energía contenida, claridad visual.
+      </p>
+      <div class="logo-card__tags">
+        <span class="tag">personal</span>
+        <span class="tag">energético</span>
+        <span class="tag">memorable</span>
+      </div>
+    </div>
+
+    <!-- Logo 3: L como fuente de luz -->
+    <div class="logo-card">
+      <span class="logo-card__number">Opción 03 — L Radiante</span>
+      <div class="logo-card__preview">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow3" cx="65%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#64FFDA" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#64FFDA" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ray-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#64FFDA" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#64FFDA" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="1.5" fill="#0f2040"/>
+          <circle cx="40" cy="40" r="30" fill="url(#glow3)"/>
+          <!-- L letter — bold -->
+          <path d="M26 20 L26 56 L54 56" stroke="#64FFDA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <!-- Radiating lines from the L corner (26,20) — top of the L -->
+          <line x1="26" y1="20" x2="34" y2="14" stroke="#64FFDA" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+          <line x1="26" y1="20" x2="20" y2="14" stroke="#64FFDA" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+          <line x1="26" y1="20" x2="26" y2="13" stroke="#64FFDA" stroke-width="1" opacity="0.6" stroke-linecap="round"/>
+          <line x1="26" y1="20" x2="18" y2="20" stroke="#64FFDA" stroke-width="1" opacity="0.35" stroke-linecap="round"/>
+          <line x1="26" y1="20" x2="38" y2="16" stroke="#64FFDA" stroke-width="0.8" opacity="0.3" stroke-linecap="round"/>
+          <!-- Small glow dot at origin -->
+          <circle cx="26" cy="20" r="2.5" fill="#64FFDA" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="logo-card__title">L como fuente de luz</div>
+      <p class="logo-card__desc">
+        La L irradia desde su vértice superior, como un faro que ilumina. Conceptual y artístico — dice "Lumina ilumina tu camino".
+      </p>
+      <div class="logo-card__tags">
+        <span class="tag">conceptual</span>
+        <span class="tag">artístico</span>
+        <span class="tag">narrativo</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Size comparison -->
+  <div class="sizes-section">
+    <div class="sizes-title">Escalabilidad — Cómo se ven en diferentes tamaños</div>
+
+    <div class="sizes-row">
+      <!-- Option 1 at different sizes -->
+      <div class="size-item">
+        <svg width="16" height="16" viewBox="0 0 80 80" fill="none"><rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="2.5" fill="#0f2040"/><path d="M28 22 L28 54 L52 54" stroke="#64FFDA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="52" cy="54" r="4" fill="#64FFDA" opacity="0.9"/></svg>
+        <span class="size-label">16px</span>
+      </div>
+      <div class="size-item">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none"><rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="2" fill="#0f2040"/><path d="M28 22 L28 54 L52 54" stroke="#64FFDA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="52" cy="54" r="3.5" fill="#64FFDA" opacity="0.9"/></svg>
+        <span class="size-label">32px</span>
+      </div>
+      <div class="size-item">
+        <svg width="48" height="48" viewBox="0 0 80 80" fill="none"><rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="1.5" fill="#0f2040"/><path d="M28 22 L28 54 L52 54" stroke="#64FFDA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="52" cy="54" r="3" fill="#64FFDA" opacity="0.9"/><line x1="52" y1="54" x2="58" y2="48" stroke="#64FFDA" stroke-width="1" opacity="0.5" stroke-linecap="round"/><line x1="52" y1="54" x2="59" y2="54" stroke="#64FFDA" stroke-width="1" opacity="0.4" stroke-linecap="round"/></svg>
+        <span class="size-label">48px</span>
+      </div>
+      <div class="size-item">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none"><defs><radialGradient id="gs1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#64FFDA" stop-opacity="0.15"/><stop offset="100%" stop-color="#64FFDA" stop-opacity="0"/></radialGradient></defs><circle cx="40" cy="40" r="38" fill="url(#gs1)"/><rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="1.5" fill="#0f2040"/><path d="M28 22 L28 54 L52 54" stroke="#64FFDA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="52" cy="54" r="3" fill="#64FFDA" opacity="0.9"/><line x1="52" y1="54" x2="58" y2="48" stroke="#64FFDA" stroke-width="1" opacity="0.5" stroke-linecap="round"/><line x1="52" y1="54" x2="59" y2="54" stroke="#64FFDA" stroke-width="1" opacity="0.4" stroke-linecap="round"/><line x1="52" y1="54" x2="56" y2="59" stroke="#64FFDA" stroke-width="1" opacity="0.3" stroke-linecap="round"/></svg>
+        <span class="size-label">80px</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header preview -->
+  <div class="header-preview">
+    <div class="header-preview__title">Preview — Cómo se vería en el header de la landing</div>
+
+    <div class="header-mock">
+      <svg width="44" height="44" viewBox="0 0 80 80" fill="none"><rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="1.5" fill="#0f2040"/><path d="M28 22 L28 54 L52 54" stroke="#64FFDA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="52" cy="54" r="3" fill="#64FFDA" opacity="0.9"/><line x1="52" y1="54" x2="58" y2="48" stroke="#64FFDA" stroke-width="1" opacity="0.5" stroke-linecap="round"/><line x1="52" y1="54" x2="59" y2="54" stroke="#64FFDA" stroke-width="1" opacity="0.4" stroke-linecap="round"/></svg>
+      <span class="header-mock__name">Lumina</span>
+    </div>
+
+    <div class="header-mock">
+      <svg width="44" height="44" viewBox="0 0 80 80" fill="none"><rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="1.5" fill="#0f2040"/><circle cx="40" cy="40" r="10" stroke="#64FFDA" stroke-width="2" fill="none"/><circle cx="40" cy="40" r="4" fill="#64FFDA" opacity="0.6"/><line x1="40" y1="24" x2="40" y2="18" stroke="#64FFDA" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/><line x1="40" y1="56" x2="40" y2="62" stroke="#64FFDA" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/><line x1="24" y1="40" x2="18" y2="40" stroke="#64FFDA" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/><line x1="56" y1="40" x2="62" y2="40" stroke="#64FFDA" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/><line x1="28.7" y1="28.7" x2="24.4" y2="24.4" stroke="#64FFDA" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/><line x1="51.3" y1="28.7" x2="55.6" y2="24.4" stroke="#64FFDA" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/><line x1="28.7" y1="51.3" x2="24.4" y2="55.6" stroke="#64FFDA" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/><line x1="51.3" y1="51.3" x2="55.6" y2="55.6" stroke="#64FFDA" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/></svg>
+      <span class="header-mock__name">Lumina</span>
+    </div>
+
+    <div class="header-mock">
+      <svg width="44" height="44" viewBox="0 0 80 80" fill="none"><rect x="8" y="8" width="64" height="64" rx="14" stroke="#1d3461" stroke-width="1.5" fill="#0f2040"/><path d="M26 20 L26 56 L54 56" stroke="#64FFDA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="26" cy="20" r="2.5" fill="#64FFDA" opacity="0.7"/><line x1="26" y1="20" x2="34" y2="14" stroke="#64FFDA" stroke-width="1" opacity="0.5" stroke-linecap="round"/><line x1="26" y1="20" x2="20" y2="14" stroke="#64FFDA" stroke-width="1" opacity="0.4" stroke-linecap="round"/><line x1="26" y1="20" x2="26" y2="13" stroke="#64FFDA" stroke-width="1" opacity="0.6" stroke-linecap="round"/></svg>
+      <span class="header-mock__name">Lumina</span>
+    </div>
+  </div>
+
+</body>
+</html>

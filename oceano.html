@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina — Soluciones de Software a Medida</title>
+  <meta name="description" content="20 años de experiencia transformando procesos complejos en herramientas sencillas. Software a medida y Micro-SaaS.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0A192F;
+      --bg-elevated: #0f2040;
+      --surface: #142a4f;
+      --border: #1d3461;
+      --border-subtle: #152a50;
+      --text-primary: #CCD6F6;
+      --text-secondary: #8892B0;
+      --text-muted: #546a8f;
+      --accent: #64FFDA;
+      --accent-dim: #4fd1b0;
+      --accent-glow: rgba(100, 255, 218, 0.08);
+      --accent-glow-mid: rgba(100, 255, 218, 0.15);
+      --accent-glow-strong: rgba(100, 255, 218, 0.25);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Cascadia Code', monospace;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── Grid Pattern Background ──────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image:
+        linear-gradient(var(--accent) 1px, transparent 1px),
+        linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 20%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 20%, transparent 70%);
+    }
+
+    /* ─── Noise Texture ────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+    }
+
+    /* ─── Ambient Glows ────────────────────────────── */
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(180px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow--top {
+      width: 700px;
+      height: 700px;
+      top: -300px;
+      right: -200px;
+      background: rgba(100, 255, 218, 0.06);
+    }
+
+    .ambient-glow--bottom {
+      width: 500px;
+      height: 500px;
+      bottom: -200px;
+      left: -150px;
+      background: rgba(45, 100, 180, 0.08);
+    }
+
+    /* ─── Layout Container ─────────────────────────── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Header ───────────────────────────────────── */
+    .header {
+      padding: 2rem 0;
+      position: relative;
+    }
+
+    .header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header__brand {
+      display: grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto;
+      column-gap: 0.3rem;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .header__brand-mark {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      display: grid;
+      grid-template-rows: auto auto;
+      justify-items: center;
+      row-gap: 0.45rem;
+    }
+
+    .header__logo {
+      width: 44px;
+      height: 44px;
+      border: 1.5px solid var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-glow);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .header__logo::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-glow-mid), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: -1;
+    }
+
+    .header__brand:hover .header__logo {
+      box-shadow: 0 0 24px var(--accent-glow-mid), inset 0 0 12px var(--accent-glow);
+    }
+
+    .header__brand:hover .header__logo::before {
+      opacity: 1;
+    }
+
+    .header__signature {
+      width: 88px;
+      height: auto;
+      display: block;
+      opacity: 0.92;
+      transform: translate(46px, -18px);
+    }
+
+    .header__name {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+      transform: translate(-8px, 6px);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .header__status {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .header__status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow-strong);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .header__nav-link {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      padding: 0.5rem 1.2rem;
+      border: 1px solid rgba(100, 255, 218, 0.2);
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+
+    .header__nav-link:hover {
+      background: var(--accent-glow);
+      border-color: rgba(100, 255, 218, 0.4);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    /* ─── Divider Line ─────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), var(--accent-glow-mid), var(--border), transparent);
+      margin: 0;
+    }
+
+    /* ─── Hero Section ─────────────────────────────── */
+    .hero {
+      padding: clamp(4rem, 10vh, 8rem) 0 clamp(3rem, 8vh, 6rem);
+      position: relative;
+    }
+
+    .hero__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4rem;
+    }
+
+    .hero__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease forwards;
+      animation-delay: 0.2s;
+    }
+
+    .hero__label::before {
+      content: '//';
+      color: var(--accent-dim);
+      font-weight: 500;
+    }
+
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+      font-weight: 400;
+      line-height: 1.12;
+      color: var(--text-primary);
+      max-width: 840px;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease forwards;
+      animation-delay: 0.4s;
+    }
+
+    .hero__title em {
+      font-style: italic;
+      color: var(--accent);
+      text-shadow: 0 0 40px var(--accent-glow-mid);
+    }
+
+    .hero__subtitle {
+      margin-top: 2rem;
+      font-family: var(--font-body);
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      max-width: 560px;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease forwards;
+      animation-delay: 0.6s;
+    }
+
+    /* ─── CTA Button ───────────────────────────────── */
+    .hero__cta-area {
+      margin-top: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease forwards;
+      animation-delay: 0.8s;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 2.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-cta::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn-cta:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 30px var(--accent-glow-strong),
+        0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-cta:hover::before {
+      left: 100%;
+    }
+
+    .btn-cta__arrow {
+      transition: transform 0.3s ease;
+      font-size: 1.1em;
+    }
+
+    .btn-cta:hover .btn-cta__arrow {
+      transform: translateX(4px);
+    }
+
+    .hero__cta-hint {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── Terminal-style Code Snippet ──────────────── */
+    .hero__terminal {
+      margin-top: 3.5rem;
+      background: rgba(10, 25, 47, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      max-width: 520px;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease forwards;
+      animation-delay: 1s;
+    }
+
+    .hero__terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero__terminal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .hero__terminal-dot:first-child { background: #ff5f57; }
+    .hero__terminal-dot:nth-child(2) { background: #ffbd2e; }
+    .hero__terminal-dot:nth-child(3) { background: #28ca41; }
+
+    .hero__terminal-line {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+
+    .hero__terminal-line .cmd {
+      color: var(--accent);
+    }
+
+    .hero__terminal-line .str {
+      color: #a5d6ff;
+    }
+
+    .hero__terminal-line .comment {
+      color: #3d5a80;
+    }
+   E
+    /* ─── Stats Bar ────────────────────────────────── */
+    .stats {
+      padding: 3rem 0;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: 1.2s;
+    }
+
+    .stats__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 2rem;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 0.5rem;
+    }
+
+    .stat__number {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 4vw, 2.6rem);
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1.1;
+      text-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    .stat__label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-top: 0.5rem;
+    }
+
+    /* ─── Differentiator Section ───────────────────── */
+    .differentiator {
+      padding: clamp(4rem, 8vh, 7rem) 0;
+    }
+
+    .differentiator__inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: start;
+    }
+
+    .differentiator__label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 1.5rem;
+    }
+
+    .differentiator__label::before {
+      content: '/// ';
+      color: var(--accent-dim);
+    }
+
+    .differentiator__quote {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      line-height: 1.35;
+      color: var(--text-primary);
+      position: relative;
+      padding-left: 1.5rem;
+      border-left: 2px solid var(--accent);
+    }
+
+    .differentiator__description {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text-secondary);
+    }
+
+    .differentiator__list {
+      list-style: none;
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .differentiator__list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    .differentiator__list li::before {
+      content: '>';
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    /* ─── Services Grid ────────────────────────────── */
+    .services {
+      padding: clamp(3rem, 6vh, 5rem) 0;
+    }
+
+    .services__label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 2.5rem;
+    }
+
+    .services__label::before {
+      content: '/// ';
+      color: var(--accent-dim);
+    }
+
+    .services__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .service-card {
+      background: var(--bg-elevated);
+      padding: 2rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    .service-card:hover {
+      background: var(--surface);
+    }
+
+    .service-card:hover::before {
+      width: 100%;
+    }
+
+    .service-card__icon {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .service-card__title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .service-card__desc {
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    
+
+    /* ─── Cases Section ───────────────────────────── */
+    .cases {
+      padding: clamp(3rem, 6vh, 5rem) 0;
+    }
+
+    .cases__label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 2.5rem;
+    }
+
+    .cases__label::before {
+      content: '/// ';
+      color: var(--accent-dim);
+    }
+
+    .cases__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .case-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      transition: border-color 0.3s ease, transform 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .case-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .case-card:hover {
+      border-color: rgba(100, 255, 218, 0.25);
+      transform: translateY(-3px);
+    }
+
+    .case-card:hover::before {
+      opacity: 1;
+    }
+
+    .case-card__sector {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--accent);
+      background: var(--accent-glow);
+      border: 1px solid rgba(100, 255, 218, 0.15);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      letter-spacing: 0.06em;
+      display: inline-block;
+      margin-bottom: 1.25rem;
+    }
+
+    .case-card__title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+      margin-bottom: 0.6rem;
+      line-height: 1.3;
+    }
+
+    .case-card__problem {
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 1rem;
+    }
+
+    .case-card__solution {
+      font-size: 0.8rem;
+      font-weight: 300;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 1.25rem;
+    }
+
+    .case-card__solution strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .case-card__gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .case-card__shot {
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+    }
+
+    .case-card__shot img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .case-card__note {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      margin-top: 1rem;
+    }
+
+    .case-card__results {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .case-result {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+
+    .case-result__metric {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--accent);
+      white-space: nowrap;
+      text-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .case-result__desc {
+      font-size: 0.8rem;
+      font-weight: 300;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .case-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .case-card__price {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .case-card__tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .case-tag {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      padding: 0.2rem 0.55rem;
+      border-radius: 3px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ─── Booking Section ──────────────────────────── */
+    .booking {
+      padding: clamp(4rem, 8vh, 7rem) 0;
+    }
+
+    .booking__label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 1rem;
+    }
+
+    .booking__label::before {
+      content: '/// ';
+      color: var(--accent-dim);
+    }
+
+    .booking__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      margin-bottom: 0.65rem;
+      line-height: 1.25;
+    }
+
+    .booking__subtitle {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--text-secondary);
+      margin-bottom: 3rem;
+      max-width: 480px;
+    }
+
+    .booking__inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+
+    /* ── Calendar widget ── */
+    .cal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      user-select: none;
+    }
+
+    .cal__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .cal__month {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+
+    .cal__nav {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .cal__nav:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cal__weekdays,
+    .cal__days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    .cal__weekdays {
+      margin-bottom: 4px;
+    }
+
+    .cal__weekday {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 0.25rem 0;
+      letter-spacing: 0.06em;
+    }
+
+    .cal__day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .cal__day:hover:not(.cal__day--disabled):not(.cal__day--weekend):not(.cal__day--empty) {
+      background: var(--accent-glow);
+      border-color: rgba(100, 255, 218, 0.25);
+      color: var(--text-primary);
+    }
+
+    .cal__day--today {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cal__day--selected {
+      background: var(--accent) !important;
+      color: var(--bg) !important;
+      font-weight: 700;
+      border-color: transparent !important;
+    }
+
+    .cal__day--disabled {
+      color: var(--text-muted);
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .cal__day--weekend {
+      color: var(--text-muted);
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .cal__day--empty {
+      cursor: default;
+    }
+
+    /* ── Booking panel (right col) ── */
+    .booking-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .bpanel__label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 0.6rem;
+    }
+
+    /* Meeting type toggle */
+    .meeting-type {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .mtype-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 1rem 0.75rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      color: var(--text-secondary);
+      font-family: inherit;
+    }
+
+    .mtype-btn:hover {
+      border-color: rgba(100, 255, 218, 0.3);
+    }
+
+    .mtype-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--text-primary);
+    }
+
+    .mtype-btn__icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .mtype-btn__name {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .mtype-btn__hint {
+      font-size: 0.68rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    /* Time slots */
+    .time-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .tslot {
+      padding: 0.5rem 0.3rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tslot:hover {
+      border-color: rgba(100, 255, 218, 0.3);
+      color: var(--text-primary);
+    }
+
+    .tslot.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .slots-hint {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 1.25rem;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    /* Summary pill */
+    .booking-summary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .booking-summary.visible { display: block; }
+
+    .bsummary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+
+    .bsummary-row + .bsummary-row {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .bsummary-row__val {
+      color: var(--accent);
+    }
+
+    /* Contact fields */
+    .booking-fields {
+      display: none;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .booking-fields.visible { display: flex; }
+
+    .booking-fields input {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .booking-fields input:focus {
+      border-color: rgba(100, 255, 218, 0.4);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .booking-fields input::placeholder { color: var(--text-muted); }
+
+    .booking-fields input.error {
+      border-color: rgba(255, 100, 100, 0.5);
+    }
+
+    /* Book button */
+    .btn-book {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-book:hover:not(:disabled) {
+      box-shadow: 0 0 28px var(--accent-glow-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn-book:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Confirmation state */
+    .booking-confirmed {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(100, 255, 218, 0.25);
+      border-radius: 12px;
+    }
+
+    .booking-confirmed.visible { display: flex; }
+
+    .booking-confirmed__icon {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .booking-confirmed__title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: var(--text-primary);
+    }
+
+    .booking-confirmed__text {
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    @media (max-width: 768px) {
+      .booking__inner {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+    }
+
+    /* ─── Tech Stack Strip ─────────────────────────── */
+    .stack-strip {
+      padding: 2.5rem 0 3rem;
+    }
+
+    .stack-strip__label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .stack-strip__label::before {
+      content: '// ';
+      color: var(--accent-dim);
+    }
+
+    .stack-overflow {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stack-overflow::before,
+    .stack-overflow::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 120px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .stack-overflow::before {
+      left: 0;
+      background: linear-gradient(90deg, var(--bg) 0%, transparent 100%);
+    }
+
+    .stack-overflow::after {
+      right: 0;
+      background: linear-gradient(-90deg, var(--bg) 0%, transparent 100%);
+    }
+
+    .stack-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 32s linear infinite;
+    }
+
+    .stack-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .stack-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 2.4rem;
+      opacity: 0.45;
+      transition: opacity 0.25s ease;
+      cursor: default;
+      flex-shrink: 0;
+    }
+
+    .stack-item:hover {
+      opacity: 1;
+    }
+
+    .stack-item__icon {
+      width: 28px;
+      height: 28px;
+      color: var(--text-secondary);
+      transition: color 0.25s ease;
+    }
+
+    .stack-item:hover .stack-item__icon {
+      color: var(--accent);
+      filter: drop-shadow(0 0 6px rgba(100, 255, 218, 0.45));
+    }
+
+    .stack-item__name {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--text-muted);
+      letter-spacing: 0.07em;
+      white-space: nowrap;
+      transition: color 0.25s ease;
+    }
+
+    .stack-item:hover .stack-item__name {
+      color: var(--text-secondary);
+    }
+
+    /* ─── Footer ───────────────────────────────────── */
+    .footer {
+      padding: 3rem 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer__inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer__copy {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .footer__contact {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.3s ease;
+      letter-spacing: 0.04em;
+    }
+
+    .footer__contact:hover {
+      color: var(--accent);
+    }
+
+    /* ─── Modal ────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(5, 12, 24, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal__header {
+      padding: 2rem 2rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal__title {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .modal__subtitle {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--text-secondary);
+      margin-top: 0.4rem;
+    }
+
+    .modal__close {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      font-size: 1.1rem;
+    }
+
+    .modal__close:hover {
+      border-color: var(--text-muted);
+      color: var(--text-primary);
+      background: var(--surface);
+    }
+
+    /* ─── Contact Options ──────────────────────────── */
+    .modal__section-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 1.5rem 2rem 0.75rem;
+    }
+
+    .modal__section-label::before {
+      content: '// ';
+      color: var(--accent-dim);
+    }
+
+    .contact-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      padding: 0 2rem;
+    }
+
+    .contact-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .contact-option:hover {
+      border-color: rgba(100, 255, 218, 0.3);
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
+
+    .contact-option__icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.1rem;
+    }
+
+    .contact-option__icon--wa {
+      background: rgba(37, 211, 102, 0.12);
+      color: #25d366;
+    }
+
+    .contact-option__icon--email {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .contact-option__icon--linkedin {
+      background: rgba(10, 102, 194, 0.15);
+      color: #0a66c2;
+    }
+
+    .contact-option__icon--cal {
+      background: rgba(168, 130, 255, 0.12);
+      color: #a882ff;
+    }
+
+    .contact-option__text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .contact-option__name {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .contact-option__hint {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-top: 0.1rem;
+    }
+
+    /* ─── Project Form ─────────────────────────────── */
+    .modal__form {
+      padding: 0 2rem 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.2s ease;
+      -webkit-appearance: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: rgba(100, 255, 218, 0.4);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.6;
+    }
+
+    .form-group select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23546a8f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center;
+      padding-right: 2.5rem;
+    }
+
+    .form-group select option {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .modal__divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 1.25rem 2rem;
+    }
+
+    .btn-send {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.02em;
+      margin-top: 0.5rem;
+    }
+
+    .btn-send:hover {
+      box-shadow: 0 0 24px var(--accent-glow-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn-send__arrow {
+      transition: transform 0.3s ease;
+    }
+
+    .btn-send:hover .btn-send__arrow {
+      transform: translateX(3px);
+    }
+
+    @media (max-width: 520px) {
+      .contact-options {
+        grid-template-columns: 1fr;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .modal {
+        border-radius: 12px;
+      }
+      .modal__header,
+      .modal__section-label,
+      .contact-options,
+      .modal__form {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+      .modal__divider {
+        margin-left: 1.5rem;
+        margin-right: 1.5rem;
+      }
+    }
+
+    /* ─── Animations ───────────────────────────────── */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ─── Scroll-triggered animations ──────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Responsive ───────────────────────────────── */
+    @media (max-width: 768px) {
+      .differentiator__inner {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .stats__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .services__grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header__nav-link {
+        display: none;
+      }
+
+      .header__status {
+        display: none;
+      }
+
+      .hero__cta-area {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero__terminal {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats__grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glows -->
+  <div class="ambient-glow ambient-glow--top"></div>
+  <div class="ambient-glow ambient-glow--bottom"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header__inner">
+        <a href="#" class="header__brand">
+          <div class="header__brand-mark">
+            <div class="header__logo">
+              <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M26 20 L26 56 L54 56" stroke="#64FFDA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <circle cx="26" cy="20" r="2.5" fill="#64FFDA" opacity="0.7"/>
+                <line x1="26" y1="20" x2="34" y2="14" stroke="#64FFDA" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+                <line x1="26" y1="20" x2="20" y2="14" stroke="#64FFDA" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+                <line x1="26" y1="20" x2="26" y2="13" stroke="#64FFDA" stroke-width="1" opacity="0.6" stroke-linecap="round"/>
+                <line x1="26" y1="20" x2="18" y2="20" stroke="#64FFDA" stroke-width="1" opacity="0.35" stroke-linecap="round"/>
+                <line x1="26" y1="20" x2="38" y2="16" stroke="#64FFDA" stroke-width="0.8" opacity="0.3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <img src="By sol.png" alt="Firma By Sol" class="header__signature">
+          </div>
+          <span class="header__name">Lumina</span>
+        </a>
+        <div class="header__status">
+          <span class="header__status-dot"></span>
+          Disponible para proyectos
+        </div>
+        <a href="#" class="header__nav-link" onclick="event.preventDefault();document.getElementById('contactModal').classList.add('active')">Contacto</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container"><div class="divider"></div></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero__grid">
+        <div>
+          <div class="hero__label">Software a medida &amp; Micro-SaaS</div>
+          <h1 class="hero__title">
+            Soluciones de Software a Medida y Micro-SaaS para Negocios que buscan <em>Eficiencia.</em>
+          </h1>
+          <p class="hero__subtitle">
+            Analizamos tus datos con precisión científica y construimos software robusto. Sin complejidad innecesaria, sin promesas vacías — solo código que funciona.
+          </p>
+          <div class="hero__cta-area">
+            <button class="btn-cta" onclick="document.getElementById('contactModal').classList.add('active')">
+              Hablemos de tu proyecto
+              <span class="btn-cta__arrow">→</span>
+            </button>
+            <span class="hero__cta-hint">Respuesta en menos de 24h</span>
+          </div>
+
+          <!-- Terminal Snippet -->
+          <div class="hero__terminal">
+            <div class="hero__terminal-header">
+              <span class="hero__terminal-dot"></span>
+              <span class="hero__terminal-dot"></span>
+              <span class="hero__terminal-dot"></span>
+            </div>
+            <div class="hero__terminal-line"><span class="comment">// tu-negocio.ts</span></div>
+            <div class="hero__terminal-line"><span class="cmd">const</span> solucion = <span class="cmd">await</span> analizar(<span class="str">"tu proceso"</span>);</div>
+            <div class="hero__terminal-line"><span class="cmd">const</span> resultado = solucion.<span class="cmd">optimizar</span>();</div>
+            <div class="hero__terminal-line"><span class="comment">// → 40% más eficiencia</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats__grid">
+        <div class="stat">
+          <div class="stat__number">20+</div>
+          <div class="stat__label">Años de experiencia</div>
+        </div>
+        <div class="stat">
+          <div class="stat__number">50+</div>
+          <div class="stat__label">Proyectos entregados</div>
+        </div>
+        <div class="stat">
+          <div class="stat__number">100%</div>
+          <div class="stat__label">Software a medida</div>
+        </div>
+        <div class="stat">
+          <div class="stat__number">∞</div>
+          <div class="stat__label">Compromiso</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Differentiator -->
+  <section class="differentiator reveal">
+    <div class="container">
+      <div class="differentiator__inner">
+        <div>
+          <div class="differentiator__label">Nuestro diferencial</div>
+          <blockquote class="differentiator__quote">
+            20 años de experiencia transformando procesos complejos en herramientas sencillas.
+          </blockquote>
+        </div>
+        <div>
+          <p class="differentiator__description">
+            No somos una fábrica de software genérico. Cada solución nace del análisis profundo de sus datos y procesos, con la precisión que solo da la experiencia.
+          </p>
+          <ul class="differentiator__list">
+            <li>Arquitectura pensada para escalar sin re-escribir</li>
+            <li>Análisis de datos que revela oportunidades ocultas</li>
+            <li>Micro-SaaS que generan ingresos recurrentes</li>
+            <li>Código limpio, mantenible y documentado</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="divider"></div></div>
+
+  <!-- Services -->
+  <section class="services reveal">
+    <div class="container">
+      <div class="services__label">Lo que hacemos</div>
+      <div class="services__grid">
+        <div class="service-card">
+          <div class="service-card__icon">01 —</div>
+          <div class="service-card__title">Software a Medida</div>
+          <p class="service-card__desc">Aplicaciones web y móviles diseñadas específicamente para resolver los desafíos únicos de su operación.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-card__icon">02 —</div>
+          <div class="service-card__title">Micro-SaaS</div>
+          <p class="service-card__desc">Productos de software enfocados en un nicho específico, listos para generar ingresos recurrentes.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-card__icon">03 —</div>
+          <div class="service-card__title">Análisis de Datos</div>
+          <p class="service-card__desc">Extraemos insights accionables de sus datos para tomar decisiones basadas en evidencia, no intuición.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="divider"></div></div>
+
+  <!-- Cases -->
+  <section class="cases reveal">
+    <div class="container">
+      <div class="cases__label">Casos reales</div>
+      <div class="cases__grid">
+
+        <!-- Caso 1: Cafetería -->
+        <div class="case-card">
+          <span class="case-card__sector">Pequeño negocio · Hostelería</span>
+          <div class="case-card__title">Bot personalizado + Micro-SaaS para cafetería local</div>
+          <p class="case-card__problem">
+            Cafetería de barrio con 4 empleados y facturación anual aproximada de 95 k€ perdía pedidos por teléfono y WhatsApp manual. Los clientes se cansaban de esperar y se iban a la competencia.
+          </p>
+          <p class="case-card__solution">
+            <strong>Solución:</strong> bot de WhatsApp personalizado con ManyChat e integración propia, dashboard para ver pedidos en tiempo real, productos más vendidos y horas pico, y predicción de demanda diaria según clima y día de la semana.
+          </p>
+          <div class="case-card__gallery">
+            <figure class="case-card__shot">
+              <img src="imagenes proyectos/cafeteria.png" alt="Vista principal del bot y dashboard de la cafetería">
+            </figure>
+            <figure class="case-card__shot">
+              <img src="imagenes proyectos/cafeteria2.png" alt="Panel de pedidos en tiempo real para la cafetería">
+            </figure>
+            <figure class="case-card__shot">
+              <img src="imagenes proyectos/cafeteria3.png" alt="Resumen visual de productos y demanda de la cafetería">
+            </figure>
+          </div>
+          <div class="case-card__results">
+            <div class="case-result">
+              <span class="case-result__metric">+38%</span>
+              <span class="case-result__desc">de pedidos online en el primer mes</span>
+            </div>
+            <div class="case-result">
+              <span class="case-result__metric">−12h</span>
+              <span class="case-result__desc">semanales de atención telefónica</span>
+            </div>
+            <div class="case-result">
+              <span class="case-result__metric">Sábados</span>
+              <span class="case-result__desc">el dueño ya sabe qué productos preparar de más antes del pico de demanda</span>
+            </div>
+          </div>
+          <div class="case-card__footer">
+            <span class="case-card__price">1.650€ setup + 39€/mes</span>
+            <div class="case-card__tags">
+              <span class="case-tag">whatsapp-bot</span>
+              <span class="case-tag">manychat</span>
+              <span class="case-tag">dashboard</span>
+              <span class="case-tag">predicción</span>
+            </div>
+          </div>
+          <div class="case-card__note">Demo completa disponible en llamada. Capturas resumidas para proteger la implementación.</div>
+        </div>
+
+        <!-- Caso 2: FotoFlow -->
+        <div class="case-card">
+          <span class="case-card__sector">SaaS puro · Freelance</span>
+          <div class="case-card__title">FotoFlow — Admin automático para fotógrafos</div>
+          <p class="case-card__problem">
+            Fotógrafos de bodas perdían horas en presupuestos, contratos y facturas. La administración les robaba tiempo creativo y margen real.
+          </p>
+          <div class="case-card__results">
+            <div class="case-result">
+              <span class="case-result__metric">87</span>
+              <span class="case-result__desc">fotógrafos suscritos en los primeros 3 meses</span>
+            </div>
+            <div class="case-result">
+              <span class="case-result__metric">2.300€</span>
+              <span class="case-result__desc">de ingresos recurrentes mensuales (y creciendo)</span>
+            </div>
+            <div class="case-result">
+              <span class="case-result__metric">18 días</span>
+              <span class="case-result__desc">de MVP a primeros clientes de pago</span>
+            </div>
+          </div>
+          <div class="case-card__footer">
+            <span class="case-card__price">19€/mes básico · 39€/mes pro</span>
+            <div class="case-card__tags">
+              <span class="case-tag">micro-saas</span>
+              <span class="case-tag">stripe</span>
+              <span class="case-tag">automatización</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="divider"></div></div>
+
+  <!-- Booking -->
+  <section class="booking reveal" id="booking">
+    <div class="container">
+      <div class="booking__label">Agenda una sesión</div>
+      <h2 class="booking__title">Reserva tu llamada gratuita de 30 min</h2>
+      <p class="booking__subtitle">Cuéntame tu proyecto, analizamos juntos si encajamos — sin compromiso ni presión.</p>
+
+      <div class="booking__inner">
+
+        <!-- Left: Calendar -->
+        <div>
+          <div class="bpanel__label">Elige una fecha</div>
+          <div class="cal" id="cal">
+            <div class="cal__header">
+              <button class="cal__nav" onclick="calNav(-1)">‹</button>
+              <span class="cal__month" id="calMonth"></span>
+              <button class="cal__nav" onclick="calNav(1)">›</button>
+            </div>
+            <div class="cal__weekdays">
+              <span class="cal__weekday">L</span>
+              <span class="cal__weekday">M</span>
+              <span class="cal__weekday">X</span>
+              <span class="cal__weekday">J</span>
+              <span class="cal__weekday">V</span>
+              <span class="cal__weekday">S</span>
+              <span class="cal__weekday">D</span>
+            </div>
+            <div class="cal__days" id="calDays"></div>
+          </div>
+        </div>
+
+        <!-- Right: Booking panel -->
+        <div class="booking-panel">
+
+          <!-- Meeting type -->
+          <div>
+            <div class="bpanel__label">Modalidad</div>
+            <div class="meeting-type">
+              <button class="mtype-btn active" id="typeOnline" onclick="setMeetingType('online')">
+                <span class="mtype-btn__icon">💻</span>
+                <span class="mtype-btn__name">Online</span>
+                <span class="mtype-btn__hint">Google Meet · Zoom</span>
+              </button>
+              <button class="mtype-btn" id="typePresencial" onclick="setMeetingType('presencial')">
+                <span class="mtype-btn__icon">📍</span>
+                <span class="mtype-btn__name">Presencial</span>
+                <span class="mtype-btn__hint">España · acordamos lugar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Time slots -->
+          <div>
+            <div class="bpanel__label">Horario disponible</div>
+            <div id="timeSlotsWrap">
+              <div class="slots-hint">← Selecciona primero una fecha</div>
+            </div>
+          </div>
+
+          <!-- Booking summary -->
+          <div class="booking-summary" id="bookingSummary">
+            <div class="bsummary-row">
+              <span>Fecha</span>
+              <span class="bsummary-row__val" id="summaryDate">—</span>
+            </div>
+            <div class="bsummary-row">
+              <span>Hora</span>
+              <span class="bsummary-row__val" id="summaryTime">— elige hora</span>
+            </div>
+            <div class="bsummary-row">
+              <span>Modalidad</span>
+              <span class="bsummary-row__val" id="summaryType">Online</span>
+            </div>
+          </div>
+
+          <!-- Contact fields -->
+          <div class="booking-fields" id="bookingFields">
+            <input type="text"  id="bookingName"  placeholder="Tu nombre" autocomplete="name">
+            <input type="email" id="bookingEmail" placeholder="tu@email.com" autocomplete="email">
+          </div>
+
+          <!-- Confirmed state -->
+          <div class="booking-confirmed" id="bookingConfirmed">
+            <div class="booking-confirmed__icon">✅</div>
+            <div class="booking-confirmed__title">¡Solicitud enviada!</div>
+            <p class="booking-confirmed__text">Te confirmaré la cita por WhatsApp o email en menos de 24h. ¡Nos vemos pronto!</p>
+          </div>
+
+          <!-- Submit -->
+          <button class="btn-book" id="btnBook" disabled onclick="submitBooking()">
+            Confirmar reserva →
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container"><div class="divider"></div></div>
+
+  <!-- Tech Stack Strip -->
+  <section class="stack-strip">
+    <div class="stack-strip__label">Stack tecnológico</div>
+    <div class="stack-overflow">
+      <div class="stack-track">
+
+        <!-- ── SET 1 ─────────────────────────────── -->
+
+        <!-- React -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <ellipse cx="12" cy="12" rx="10" ry="3.5"/>
+            <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(60 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(120 12 12)"/>
+            <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="stack-item__name">React</span>
+        </div>
+
+        <!-- Node.js -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 2L21.6 7.5V16.5L12 22L2.4 16.5V7.5Z" stroke-linejoin="round"/>
+            <path d="M9 16V8l3 4.5 3-4.5v8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="stack-item__name">Node.js</span>
+        </div>
+
+        <!-- TypeScript -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="2" y="2" width="20" height="20" rx="3.5"/>
+            <path d="M5 10h5M7.5 10v7" stroke-linecap="round"/>
+            <path d="M13 14c0-1.8 1.2-2.2 2.2-2.2 1.1 0 2 .6 2 2C17.2 15.8 15 16 15 18h2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="stack-item__name">TypeScript</span>
+        </div>
+
+        <!-- Python -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M11.5 3C9 3 7 4 7 6V10H12V11H5.5C3.5 11 2 12.5 2 14.5S3.5 18 5.5 18H7V15.5C7 13.5 8.5 13 10 13H14C15.8 13 17 12 17 10V6C17 4 15 3 12.5 3H11.5Z" stroke-linejoin="round"/>
+            <path d="M12.5 21C15 21 17 20 17 18V14H12V13H18.5C20.5 13 22 11.5 22 9.5S20.5 6 18.5 6H17V8.5C17 10.5 15.5 11 14 11H10C8.2 11 7 12 7 14V18C7 20 9 21 11.5 21H12.5Z" stroke-linejoin="round"/>
+            <circle cx="10" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+            <circle cx="14" cy="17.5" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="stack-item__name">Python</span>
+        </div>
+
+        <!-- Pandas -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="4" y="3" width="4" height="18" rx="1.5"/>
+            <rect x="10" y="3" width="4" height="18" rx="1.5"/>
+            <rect x="16" y="3" width="4" height="18" rx="1.5"/>
+            <path d="M4 8h4M10 12h4M16 16h4" stroke-linecap="round" opacity="0.5"/>
+          </svg>
+          <span class="stack-item__name">Pandas</span>
+        </div>
+
+        <!-- SQL -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <ellipse cx="12" cy="5" rx="8" ry="2.5"/>
+            <path d="M4 5v14M20 5v14" stroke-linecap="round"/>
+            <ellipse cx="12" cy="19" rx="8" ry="2.5"/>
+            <path d="M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/>
+          </svg>
+          <span class="stack-item__name">SQL</span>
+        </div>
+
+        <!-- Next.js -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M8 16.5V7.5L18 16.5V7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="stack-item__name">Next.js</span>
+        </div>
+
+        <!-- Tailwind -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 9.5C5 5 8 4 11 6.5C13 8.5 11 13.5 14 14.5C17 15.5 20 12 21 9.5" stroke-linecap="round"/>
+            <path d="M3 15.5C5 11 8 10 11 12.5C13 14.5 11 19.5 14 20.5C17 21.5 20 18 21 15.5" stroke-linecap="round" opacity="0.45"/>
+          </svg>
+          <span class="stack-item__name">Tailwind CSS</span>
+        </div>
+
+        <!-- Docker -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="3" y="10" width="3" height="3" rx="0.5"/>
+            <rect x="7.5" y="10" width="3" height="3" rx="0.5"/>
+            <rect x="12" y="10" width="3" height="3" rx="0.5"/>
+            <rect x="7.5" y="6" width="3" height="3" rx="0.5"/>
+            <rect x="12" y="6" width="3" height="3" rx="0.5"/>
+            <path d="M2.5 13.5C3.5 13 5 13 5 13" stroke-linecap="round"/>
+            <path d="M3.5 16.5C4.5 18.5 7 19.5 10.5 19.5C15 19.5 18 18 19.5 16C20.5 14.5 21 13 22.5 12.5" stroke-linecap="round"/>
+            <path d="M19.5 10c.5-1 1.5-1.2 2.5-.5" stroke-linecap="round"/>
+          </svg>
+          <span class="stack-item__name">Docker</span>
+        </div>
+
+        <!-- Stripe -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M5 8.5C5 6 7 4 10.5 4C14 4 15.5 6 15.5 8C15.5 10 13.5 11 10.5 11.5C7.5 12 5.5 13.5 5.5 16C5.5 18.5 7.5 20 11 20C14.5 20 16.5 18 16.5 16" stroke-linecap="round"/>
+          </svg>
+          <span class="stack-item__name">Stripe</span>
+        </div>
+
+        <!-- Git -->
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="6" cy="18" r="2"/>
+            <circle cx="6" cy="6" r="2"/>
+            <circle cx="18" cy="6" r="2"/>
+            <path d="M6 8v8" stroke-linecap="round"/>
+            <path d="M8 6h4a4 4 0 0 1 4 4v4" stroke-linecap="round"/>
+          </svg>
+          <span class="stack-item__name">Git</span>
+        </div>
+
+        <!-- ── SET 2 (duplicado para loop infinito) ── -->
+
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <ellipse cx="12" cy="12" rx="10" ry="3.5"/>
+            <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(60 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(120 12 12)"/>
+            <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="stack-item__name">React</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 2L21.6 7.5V16.5L12 22L2.4 16.5V7.5Z" stroke-linejoin="round"/>
+            <path d="M9 16V8l3 4.5 3-4.5v8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="stack-item__name">Node.js</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="2" y="2" width="20" height="20" rx="3.5"/>
+            <path d="M5 10h5M7.5 10v7" stroke-linecap="round"/>
+            <path d="M13 14c0-1.8 1.2-2.2 2.2-2.2 1.1 0 2 .6 2 2C17.2 15.8 15 16 15 18h2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="stack-item__name">TypeScript</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M11.5 3C9 3 7 4 7 6V10H12V11H5.5C3.5 11 2 12.5 2 14.5S3.5 18 5.5 18H7V15.5C7 13.5 8.5 13 10 13H14C15.8 13 17 12 17 10V6C17 4 15 3 12.5 3H11.5Z" stroke-linejoin="round"/>
+            <path d="M12.5 21C15 21 17 20 17 18V14H12V13H18.5C20.5 13 22 11.5 22 9.5S20.5 6 18.5 6H17V8.5C17 10.5 15.5 11 14 11H10C8.2 11 7 12 7 14V18C7 20 9 21 11.5 21H12.5Z" stroke-linejoin="round"/>
+            <circle cx="10" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+            <circle cx="14" cy="17.5" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="stack-item__name">Python</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="4" y="3" width="4" height="18" rx="1.5"/>
+            <rect x="10" y="3" width="4" height="18" rx="1.5"/>
+            <rect x="16" y="3" width="4" height="18" rx="1.5"/>
+            <path d="M4 8h4M10 12h4M16 16h4" stroke-linecap="round" opacity="0.5"/>
+          </svg>
+          <span class="stack-item__name">Pandas</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <ellipse cx="12" cy="5" rx="8" ry="2.5"/>
+            <path d="M4 5v14M20 5v14" stroke-linecap="round"/>
+            <ellipse cx="12" cy="19" rx="8" ry="2.5"/>
+            <path d="M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/>
+          </svg>
+          <span class="stack-item__name">SQL</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M8 16.5V7.5L18 16.5V7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="stack-item__name">Next.js</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 9.5C5 5 8 4 11 6.5C13 8.5 11 13.5 14 14.5C17 15.5 20 12 21 9.5" stroke-linecap="round"/>
+            <path d="M3 15.5C5 11 8 10 11 12.5C13 14.5 11 19.5 14 20.5C17 21.5 20 18 21 15.5" stroke-linecap="round" opacity="0.45"/>
+          </svg>
+          <span class="stack-item__name">Tailwind CSS</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="3" y="10" width="3" height="3" rx="0.5"/>
+            <rect x="7.5" y="10" width="3" height="3" rx="0.5"/>
+            <rect x="12" y="10" width="3" height="3" rx="0.5"/>
+            <rect x="7.5" y="6" width="3" height="3" rx="0.5"/>
+            <rect x="12" y="6" width="3" height="3" rx="0.5"/>
+            <path d="M2.5 13.5C3.5 13 5 13 5 13" stroke-linecap="round"/>
+            <path d="M3.5 16.5C4.5 18.5 7 19.5 10.5 19.5C15 19.5 18 18 19.5 16C20.5 14.5 21 13 22.5 12.5" stroke-linecap="round"/>
+            <path d="M19.5 10c.5-1 1.5-1.2 2.5-.5" stroke-linecap="round"/>
+          </svg>
+          <span class="stack-item__name">Docker</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M5 8.5C5 6 7 4 10.5 4C14 4 15.5 6 15.5 8C15.5 10 13.5 11 10.5 11.5C7.5 12 5.5 13.5 5.5 16C5.5 18.5 7.5 20 11 20C14.5 20 16.5 18 16.5 16" stroke-linecap="round"/>
+          </svg>
+          <span class="stack-item__name">Stripe</span>
+        </div>
+        <div class="stack-item">
+          <svg class="stack-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="6" cy="18" r="2"/>
+            <circle cx="6" cy="6" r="2"/>
+            <circle cx="18" cy="6" r="2"/>
+            <path d="M6 8v8" stroke-linecap="round"/>
+            <path d="M8 6h4a4 4 0 0 1 4 4v4" stroke-linecap="round"/>
+          </svg>
+          <span class="stack-item__name">Git</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__inner">
+        <span class="footer__copy">© 2026 Lumina — Todos los derechos reservados</span>
+       <a href="mailto:solitafrosio75@gmail.com" class="footer__contact">solitafrosio75@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Contact Modal -->
+  <div class="modal-overlay" id="contactModal">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal__header">
+        <div>
+          <div class="modal__title">Hablemos de tu proyecto</div>
+          <div class="modal__subtitle">Elige cómo prefieres contactarme o cuéntame sobre tu idea.</div>
+        </div>
+        <button class="modal__close" onclick="document.getElementById('contactModal').classList.remove('active')">&times;</button>
+      </div>
+
+      <div class="modal__section-label">Contacto directo</div>
+      <div class="contact-options">
+        <a href="https://wa.me/34624315573?text=Hola%2C%20quiero%20hablar%20sobre%20mi%20proyecto" target="_blank" rel="noopener" class="contact-option">
+          <div class="contact-option__icon contact-option__icon--wa">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          </div>
+          <div class="contact-option__text">
+            <span class="contact-option__name">WhatsApp</span>
+            <span class="contact-option__hint">Respuesta inmediata</span>
+          </div>
+        </a>
+        <a href="mailto:solitafrosio75@gmail.com?subject=Consulta%20sobre%20proyecto" class="contact-option">
+          <div class="contact-option__icon contact-option__icon--email">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg>
+          </div>
+          <div class="contact-option__text">
+            <span class="contact-option__name">Email</span>
+            <span class="contact-option__hint">Para propuestas detalladas</span>
+          </div>
+        </a>
+        <a href="https://www.linkedin.com/in/soledad-otero-94aa253bb/" target="_blank" rel="noopener" class="contact-option">
+          <div class="contact-option__icon contact-option__icon--linkedin">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </div>
+          <div class="contact-option__text">
+            <span class="contact-option__name">LinkedIn</span>
+            <span class="contact-option__hint">Conectemos profesionalmente</span>
+          </div>
+        </a>
+        <a href="#booking" class="contact-option" onclick="document.getElementById('contactModal').classList.remove('active')">
+          <div class="contact-option__icon contact-option__icon--cal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+          </div>
+          <div class="contact-option__text">
+            <span class="contact-option__name">Agendar llamada</span>
+            <span class="contact-option__hint">30 min, sin compromiso</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="modal__divider"></div>
+
+      <div class="modal__section-label">Cuéntame sobre tu proyecto</div>
+      <form class="modal__form" onsubmit="handleFormSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Tu nombre</label>
+            <input type="text" id="name" name="name" placeholder="Ej: María García" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Tu email</label>
+            <input type="email" id="email" name="email" placeholder="maria@empresa.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="project-type">Tipo de proyecto</label>
+          <select id="project-type" name="project-type">
+            <option value="" disabled selected>Selecciona una opción...</option>
+            <option value="software-medida">Software a Medida</option>
+            <option value="micro-saas">Micro-SaaS</option>
+            <option value="analisis-datos">Análisis de Datos</option>
+            <option value="automatizacion">Automatización de Procesos</option>
+            <option value="otro">Otro / No estoy seguro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Cuéntame tu idea</label>
+          <textarea id="message" name="message" placeholder="Describe brevemente qué problema necesitas resolver o qué idea tienes en mente..." rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn-send">
+          Enviar mensaje
+          <span class="btn-send__arrow">→</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Booking Calendar -->
+  <script>
+    (function () {
+      const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                      'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+      // Available time slots (Mon–Fri)
+      const SLOTS = ['09:00','10:00','11:00','12:00','16:00','17:00','18:00'];
+
+      const WA_NUMBER = '34624315573';
+
+      let viewDate    = new Date();          // month being displayed
+      let selectedDate = null;
+      let selectedTime = null;
+      let meetingType  = 'online';
+
+      /* ── Render calendar ── */
+      function renderCal() {
+        const y = viewDate.getFullYear();
+        const m = viewDate.getMonth();
+        document.getElementById('calMonth').textContent =
+          MONTHS[m] + ' ' + y;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const firstDay   = new Date(y, m, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Mon = 0
+        const totalDays  = new Date(y, m + 1, 0).getDate();
+
+        const container = document.getElementById('calDays');
+        container.innerHTML = '';
+
+        // Empty cells before 1st
+        for (let i = 0; i < startOffset; i++) {
+          const el = document.createElement('div');
+          el.className = 'cal__day cal__day--empty';
+          container.appendChild(el);
+        }
+
+        for (let d = 1; d <= totalDays; d++) {
+          const date      = new Date(y, m, d);
+          const isPast    = date < today;
+          const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+          const isToday   = date.getTime() === today.getTime();
+          const isSelected = selectedDate &&
+                             date.getTime() === selectedDate.getTime();
+
+          const el = document.createElement('div');
+          let cls = 'cal__day';
+          if (isToday)    cls += ' cal__day--today';
+          if (isSelected) cls += ' cal__day--selected';
+          if (isPast)     cls += ' cal__day--disabled';
+          if (isWeekend)  cls += ' cal__day--weekend';
+          el.className = cls;
+          el.textContent = d;
+
+          if (!isPast && !isWeekend) {
+            el.addEventListener('click', function () { pickDate(date); });
+          }
+          container.appendChild(el);
+        }
+      }
+
+      /* ── Month navigation ── */
+      window.calNav = function (dir) {
+        const now = new Date();
+        const next = new Date(viewDate.getFullYear(), viewDate.getMonth() + dir, 1);
+        const floor = new Date(now.getFullYear(), now.getMonth(), 1);
+        if (next < floor) return;
+        viewDate = next;
+        renderCal();
+      };
+
+      /* ── Select a date ── */
+      function pickDate(date) {
+        selectedDate = date;
+        selectedTime = null;
+        renderCal();
+        renderSlots();
+        updateSummary();
+      }
+
+      /* ── Render time slots ── */
+      function renderSlots() {
+        const wrap = document.getElementById('timeSlotsWrap');
+        if (!selectedDate) {
+          wrap.innerHTML = '<div class="slots-hint">← Selecciona primero una fecha</div>';
+          return;
+        }
+        const grid = document.createElement('div');
+        grid.className = 'time-slots';
+        SLOTS.forEach(function (t) {
+          const btn = document.createElement('div');
+          btn.className = 'tslot';
+          btn.textContent = t;
+          btn.addEventListener('click', function () { pickTime(t, btn); });
+          grid.appendChild(btn);
+        });
+        wrap.innerHTML = '';
+        wrap.appendChild(grid);
+      }
+
+      /* ── Select a time slot ── */
+      function pickTime(time, el) {
+        selectedTime = time;
+        document.querySelectorAll('.tslot').forEach(function (s) {
+          s.classList.remove('active');
+        });
+        el.classList.add('active');
+        updateSummary();
+      }
+
+      /* ── Meeting type toggle ── */
+      window.setMeetingType = function (type) {
+        meetingType = type;
+        document.getElementById('typeOnline').classList.toggle('active', type === 'online');
+        document.getElementById('typePresencial').classList.toggle('active', type === 'presencial');
+        document.getElementById('summaryType').textContent =
+          type === 'online' ? 'Online (Meet/Zoom)' : 'Presencial';
+      };
+
+      /* ── Update summary & button state ── */
+      function updateSummary() {
+        const summary = document.getElementById('bookingSummary');
+        const fields  = document.getElementById('bookingFields');
+        const btn     = document.getElementById('btnBook');
+
+        if (selectedDate) {
+          const dateStr = selectedDate.toLocaleDateString('es-ES', {
+            weekday: 'long', day: 'numeric', month: 'long'
+          });
+          document.getElementById('summaryDate').textContent =
+            dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+          document.getElementById('summaryTime').textContent =
+            selectedTime || '— elige hora';
+          summary.classList.add('visible');
+          fields.classList.add('visible');
+        } else {
+          summary.classList.remove('visible');
+          fields.classList.remove('visible');
+        }
+        btn.disabled = !(selectedDate && selectedTime);
+      }
+
+      /* ── Submit: send via WhatsApp ── */
+      window.submitBooking = function () {
+        const nameEl  = document.getElementById('bookingName');
+        const emailEl = document.getElementById('bookingEmail');
+        const name    = nameEl.value.trim();
+        const email   = emailEl.value.trim();
+
+        // Validate
+        let valid = true;
+        [nameEl, emailEl].forEach(function (el) { el.classList.remove('error'); });
+        if (!name)  { nameEl.classList.add('error');  valid = false; }
+        if (!email) { emailEl.classList.add('error'); valid = false; }
+        if (!valid) return;
+
+        const dateStr = selectedDate.toLocaleDateString('es-ES', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+        const modeLabel = meetingType === 'online' ? 'Online (Meet/Zoom)' : 'Presencial';
+
+        const msg = [
+          'Hola Sol 👋 Quiero agendar una reunión contigo:',
+          '',
+          '📅 Fecha: ' + dateStr.charAt(0).toUpperCase() + dateStr.slice(1),
+          '⏰ Hora: ' + selectedTime,
+          '📌 Modalidad: ' + modeLabel,
+          '',
+          '👤 Nombre: ' + name,
+          '📧 Email: ' + email,
+          '',
+          '¡Quedo a tu disposición para confirmar!'
+        ].join('\n');
+
+        window.open(
+          'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg),
+          '_blank'
+        );
+
+        // Show confirmed state
+        document.getElementById('bookingFields').classList.remove('visible');
+        document.getElementById('bookingSummary').classList.remove('visible');
+        document.getElementById('timeSlotsWrap').innerHTML = '';
+        document.getElementById('bookingConfirmed').classList.add('visible');
+        document.getElementById('btnBook').style.display = 'none';
+      };
+
+      // Init
+      renderCal();
+    })();
+  </script>
+
+  <!-- Scroll Reveal -->
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Modal: close on overlay click
+    document.getElementById('contactModal').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('active');
+    });
+
+    // Modal: close on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.getElementById('contactModal').classList.remove('active');
+      }
+    });
+
+    // Form submit → opens mailto with form data pre-filled
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const type = document.getElementById('project-type').value || 'No especificado';
+      const message = document.getElementById('message').value;
+
+      const subject = encodeURIComponent('Nuevo proyecto — ' + name);
+      const body = encodeURIComponent(
+        'Nombre: ' + name + '\n' +
+        'Email: ' + email + '\n' +
+        'Tipo de proyecto: ' + type + '\n\n' +
+        'Mensaje:\n' + message
+      );
+
+      window.location.href = 'mailto:solitafrosio75@gmail.com?subject=' + subject + '&body=' + body;
+
+      // Close modal after a brief delay
+      setTimeout(function() {
+        document.getElementById('contactModal').classList.remove('active');
+      }, 500);
+    }
+  </script>
+
+</body>
+</html>
